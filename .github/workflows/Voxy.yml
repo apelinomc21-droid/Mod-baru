@@ -1,0 +1,42 @@
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil file
+        uses: actions/checkout@v4
+
+      - name: Pasang Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Pasang Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Build mod
+        run: |
+          if [ ! -f build.gradle ]; then
+            for z in *.zip; do
+              [ -f "$z" ] && unzip -o "$z"
+            done
+          fi
+          DIR=$(dirname "$(find . -name build.gradle | head -n 1)")
+          cd "$DIR"
+          gradle build --stacktrace
+
+      - name: Simpan jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-voxy
+          path: '**/build/libs/*.jar'
+          if-no-files-found: error
